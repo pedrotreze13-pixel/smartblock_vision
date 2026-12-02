@@ -56,6 +56,8 @@ class SmartBlockInspector:
         self.ae_model.eval()
 
         self.ok_history: deque[bool] = deque(maxlen=history_len)
+        # Industrial inspection data
+        self.last_inspection = None
 
 
     def _segment_piece(
@@ -101,11 +103,21 @@ class SmartBlockInspector:
         return standardized, (cx1, cy1, cx2 - cx1, cy2 - cy1)
 
     def inspect_frame(self, frame_bgr: np.ndarray) -> np.ndarray:
+        self.last_inspection = None
         annotated = frame_bgr.copy()
         extracted = self._segment_piece(frame_bgr)
 
         if extracted is None:
             self.ok_history.clear()
+
+            self.last_inspection = {
+                "part_detected": False,
+                "inspection_valid": False,
+                "score": None,
+                "threshold": self.threshold,
+                "approved": None
+            }
+
             self._draw_banner(annotated, status="NO PIECE", is_ok=None, score=None)
             return annotated
 
@@ -132,6 +144,15 @@ class SmartBlockInspector:
         status_text = "OK!" if stable_ok else "Defect detected!"
         self._draw_banner(annotated, status=status_text, is_ok=stable_ok, score=score)
         self._draw_diagnostic_tiles(annotated, crop_256, err_map)
+
+        # Results for industrial communication
+        self.last_inspection = {
+            "part_detected": True,
+            "inspection_valid": True,
+            "score": score,
+            "threshold": self.threshold,
+            "approved": stable_ok
+        }
 
         return annotated
 

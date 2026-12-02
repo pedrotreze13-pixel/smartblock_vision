@@ -1,0 +1,12 @@
+
+# SmartBlock Vision - Industrial Integration
+# Tested with Python 3.14.4 on Ubuntu WSL2
+
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+asyncua==2.1.0
+numpy==2.5.4
+opencv-python-headless==5.1.0.95
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+ultralytics-opencv-headless==8.4.225
